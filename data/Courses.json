@@ -25,14 +25,6 @@
     ]
   },
   {
-    "id": 3088,
-    "name": "chemistry",
-    "startDate": "2026-04-11",
-    "participants": [
-      12345
-    ]
-  },
-  {
     "id": 86134,
     "name": "ENGLISH",
     "startDate": "2026-02-16",
@@ -44,6 +36,12 @@
     "id": 6913,
     "name": "PHYSICS",
     "startDate": "2026-11-12",
+    "participants": []
+  },
+  {
+    "id": 65947,
+    "name": "history",
+    "startDate": "2025-09-17",
     "participants": []
   }
 ]
