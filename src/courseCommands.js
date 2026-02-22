@@ -1,455 +1,254 @@
-import { saveCourseData, loadCourseData } from './storage.js';
+import { saveCourseData, loadCourseData, loadTraineeData } from './storage.js';
 
 function addCourse(args) {
-  // TODO: Implement logic
-  if (args.length !== 2) {
+  if (!args || args.length < 2) {
     console.log('ERROR: Must provide course name and start date');
     return;
   }
-  //check format
+
   const name = args[0];
   const startDate = args[1];
 
-  if (!isGoodDate) {
-    console.log('ERROR: Invalid start date. Must be in the yyyy-mm-dd format');
-    return;
-  }
-
-  const courses = loadCourseData();
-  //create unique id and try 20 times
-  let id;
-  let isUnique = false;
-
-  for (let tryCount = 0; tryCount < 20; tryCount++) {
-    id = Math.floor(Math.random() * 1000);
-    //look if id is used
-    isUnique = true;
-    for (let i = 0; i < courses.length; i++) {
-      if (courses[i].id === id) {
-        isUnique = false;
-        break;
-      }
-    }
-    //stop looking if id is unique
-    if (isUnique) {
-      break;
-    }
-  }
-  if (!isUnique) {
-    id = 0;
-    for (let i = 0; i < courses.length; i++) {
-      if (courses[i].id > id) {
-        id = courses[i].id;
-      }
-    }
-    id = id + 1;
-    if (id > 9999) id = 9999;
-  }
-  //adding a new course
-  const newCourse = {
-    id: id,
-    name: name,
-    startDate: startDate,
-  };
-  courses.push(newCourse);
-  saveCourseData(courses);
-
-  console.log('CREATED: ${id} ${name} ${startDate}');
-}
-
-function updateCourse(args) {
-  // TODO: Implement logic
-  if (args.length !== 3) {
-    console.log('ERROR: Must provide ID, new name, and new start date');
-    console.log('Example:');
-    console.log('   course update 5 "Advanced JavaScript" 2026-03-15');
-    return;
-  }
-
-  // Get the values
-  const id = Number(args[0]); // convert to number
-  const newName = args[1];
-  const newStartDate = args[2];
-
-  // Check date format (yyyy-MM-dd)
-  if (
-    newStartDate.length !== 10 ||
-    newStartDate[4] !== '-' ||
-    newStartDate[7] !== '-'
-  ) {
+  const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+  if (!dateRegex.test(startDate)) {
     console.log('ERROR: Invalid start date. Must be in yyyy-MM-dd format');
     return;
   }
 
-  // Load courses
   const courses = loadCourseData();
 
-  // Find the course
-  let course = null;
-  for (let i = 0; i < courses.length; i++) {
-    if (courses[i].id === id) {
-      course = courses[i];
-      break;
-    }
-  }
+  const newCourse = {
+    id: Math.floor(Math.random() * 100000),
+    name,
+    startDate,
+    participants: [],
+  };
 
-  if (!course) {
-    console.log(`Course with ID ${id} not found`);
-    return;
-  }
-
-  // Updates
-  course.name = newName;
-  course.startDate = newStartDate;
-
-  // Save
+  courses.push(newCourse);
   saveCourseData(courses);
 
-  console.log(`UPDATED: ${id} ${newName} ${newStartDate}`);
+  console.log(`CREATED: ${newCourse.id} ${name} ${startDate}`);
 }
 
-function deleteCourse(args) {
-  // TODO: Implement logic
-  if (args.length !== 1) {
-    console.log('ERROR: You must provide exactly one ID');
-    console.log('Example:');
-    console.log('   course delete 7');
+function updateCourse(args) {
+  if (!args || args.length < 3) {
+    console.log('ERROR: Must provide ID, name and start date.');
     return;
   }
 
-  // turn it to a number
   const id = Number(args[0]);
+  const name = args[1];
+  const startDate = args[2];
 
-  // wrong input
-  if (isNaN(id)) {
-    console.log('ERROR: ID must be a number');
+  const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+  if (!dateRegex.test(startDate)) {
+    console.log('ERROR: Invalid start date. Must be in yyyy-MM-dd format');
     return;
   }
 
-  // load courses
   const courses = loadCourseData();
+  const course = courses.find((c) => c.id === id);
 
-  //look for course
-  let foundIndex = -1;
-  let courseName = '';
-
-  for (let i = 0; i < courses.length; i++) {
-    if (courses[i].id === id) {
-      foundIndex = i; // remember where it is
-      courseName = courses[i].name; // remember the name
-      break;
-    }
-  }
-
-  if (foundIndex === -1) {
+  if (!course) {
     console.log(`ERROR: Course with ID ${id} does not exist`);
     return;
   }
 
-  //delete
-  courses.splice(foundIndex, 1);
+  course.name = name;
+  course.startDate = startDate;
 
-  // save
   saveCourseData(courses);
 
-  console.log(`DELETED: ${id} ${courseName}`);
+  console.log(`UPDATED: ${id} ${name} ${startDate}`);
+}
+
+function deleteCourse(args) {
+  if (!args || args.length < 1) {
+    console.log('ERROR: Must provide ID');
+    return;
+  }
+
+  const id = Number(args[0]);
+  const courses = loadCourseData();
+
+  const index = courses.findIndex((c) => c.id === id);
+
+  if (index === -1) {
+    console.log(`ERROR: Course with ID ${id} does not exist`);
+    return;
+  }
+
+  const deletedCourse = courses[index];
+
+  courses.splice(index, 1);
+
+  saveCourseData(courses);
+
+  console.log(`DELETED: ${deletedCourse.id} ${deletedCourse.name}`);
 }
 
 function joinCourse(args) {
-  // TODO: Implement logic
-  if (args.length !== 2) {
+  if (!args || args.length < 2) {
     console.log('ERROR: Must provide course ID and trainee ID');
-    console.log('Example:');
-    console.log('   course join 3 12');
     return;
   }
 
-  // convert to numbers
-  const courseId = Number(args[0]);
-  const traineeId = Number(args[1]);
+  const courseID = Number(args[0]);
+  const traineeID = Number(args[1]);
 
-  if (isNaN(courseId) || isNaN(traineeId)) {
-    console.log('ERROR: Both IDs must be numbers');
-    return;
-  }
-
-  // === Step 2: Load both lists ===
   const courses = loadCourseData();
   const trainees = loadTraineeData();
 
-  // === Step 3: Find the course ===
-  let course = null;
-  for (let i = 0; i < courses.length; i++) {
-    if (courses[i].id === courseId) {
-      course = courses[i];
-      break;
-    }
-  }
-
+  const course = courses.find((c) => c.id === courseID);
   if (!course) {
-    console.log(`ERROR: Course with ID ${courseId} does not exist`);
+    console.log(`ERROR: Course with ID ${courseID} does not exist`);
     return;
   }
-  let trainee = null;
-  for (let i = 0; i < trainees.length; i++) {
-    if (trainees[i].id === traineeId) {
-      trainee = trainees[i];
-      break;
-    }
-  }
 
+  const trainee = trainees.find((t) => t.id === traineeID);
   if (!trainee) {
-    console.log(`ERROR: Trainee with ID ${traineeId} does not exist`);
+    console.log(`ERROR: Trainee with ID ${traineeID} does not exist`);
     return;
   }
 
-  // Check if already enrolled
-  if (course.enrolled.includes(traineeId)) {
+  //already joined
+  if (course.participants.includes(traineeID)) {
     console.log('ERROR: The Trainee has already joined this course');
     return;
   }
 
-  // Step 6: Check course capacity
-  if (course.enrolled.length >= 20) {
+  // Course full
+  if (course.participants.length >= 20) {
     console.log('ERROR: The course is full.');
     return;
   }
 
-  // check limit
-  let traineeCourseCount = 0;
-  for (let i = 0; i < courses.length; i++) {
-    if (courses[i].enrolled.includes(traineeId)) {
-      traineeCourseCount++;
-    }
-  }
+  // Count how many courses trainee already joined
+  const joinedCourses = courses.filter((c) =>
+    c.participants.includes(traineeID)
+  );
 
-  if (traineeCourseCount >= 5) {
+  if (joinedCourses.length >= 5) {
     console.log('ERROR: A trainee is not allowed to join more than 5 courses.');
     return;
   }
 
-  // enroll
-  course.enrolled.push(traineeId);
-
+  //Add trainee
+  course.participants.push(traineeID);
   saveCourseData(courses);
 
-  console.log(`${trainee.name} Joined ${course.name}`);
+  console.log(`${trainee.firstName} ${trainee.lastName} Joined ${course.name}`);
 }
 
 function leaveCourse(args) {
-  // TODO: Implement logic
-  if (args.length !== 2) {
+  if (!args || args.length < 2) {
     console.log('ERROR: Must provide course ID and trainee ID');
-    console.log('Example:');
-    console.log('   course leave 3 12');
     return;
   }
 
-  // Convert IDs to numbers
-  const courseId = Number(args[0]);
-  const traineeId = Number(args[1]);
+  const courseID = Number(args[0]);
+  const traineeID = Number(args[1]);
 
-  // Quick safety check
-  if (isNaN(courseId) || isNaN(traineeId)) {
-    console.log('ERROR: Both IDs must be numbers');
-    return;
-  }
-
-  //  Load the data
   const courses = loadCourseData();
   const trainees = loadTraineeData();
-  //  Find the course
-  let course = null;
-  for (let i = 0; i < courses.length; i++) {
-    if (courses[i].id === courseId) {
-      course = courses[i];
-      break;
-    }
-  }
 
+  const course = courses.find((c) => c.id === courseID);
   if (!course) {
-    console.log(`ERROR: Course with ID ${courseId} does not exist`);
+    console.log(`ERROR: Course with ID ${courseID} does not exist`);
     return;
   }
 
-  // Find the trainee
-  let trainee = null;
-  for (let i = 0; i < trainees.length; i++) {
-    if (trainees[i].id === traineeId) {
-      trainee = trainees[i];
-      break;
-    }
-  }
-
+  const trainee = trainees.find((t) => t.id === traineeID);
   if (!trainee) {
-    console.log(`ERROR: Trainee with ID ${traineeId} does not exist`);
+    console.log(`ERROR: Trainee with ID ${traineeID} does not exist`);
     return;
   }
 
-  //  Check if  in the course
-  const position = course.enrolled.indexOf(traineeId);
-
-  if (position === -1) {
+  if (!course.participants.includes(traineeID)) {
     console.log('ERROR: The Trainee did not join the course');
     return;
   }
 
-  // Remove
-  course.enrolled.splice(position, 1);
+  course.participants = course.participants.filter((id) => id !== traineeID);
 
   saveCourseData(courses);
 
-  console.log(`${trainee.name} Left ${course.name}`);
+  console.log(`${trainee.firstName} ${trainee.lastName} Left ${course.name}`);
 }
 
 function getCourse(args) {
-  // TODO: Implement logic
-  if (args.length !== 1) {
-    console.log('ERROR: You must provide exactly one course ID');
-    console.log('Example: course get 5');
+  if (!args || args.length < 1) {
+    console.log('ERROR: Must provide ID');
     return;
   }
 
-  // Convert ID to number
-  const courseId = Number(args[0]);
-
-  if (isNaN(courseId)) {
-    console.log('ERROR: Course ID must be a number');
-    return;
-  }
+  const courseID = Number(args[0]);
 
   const courses = loadCourseData();
   const trainees = loadTraineeData();
 
-  // Find the course
-  let course = null;
-  for (let i = 0; i < courses.length; i++) {
-    if (courses[i].id === courseId) {
-      course = courses[i];
-      break;
-    }
-  }
+  const course = courses.find((c) => c.id === courseID);
 
-  //  If course not found
   if (!course) {
-    console.log(`ERROR: Course with ID ${courseId} does not exist`);
+    console.log(`ERROR: Course with ID ${courseID} does not exist`);
     return;
   }
 
   console.log(`${course.id} ${course.name} ${course.startDate}`);
+  console.log(`Participants (${course.participants.length}):`);
 
-  //  header with count
-  const participantCount = course.enrolled.length;
-  console.log(`Participants (${participantCount}):`);
-
-  if (participantCount === 0) {
-    console.log('  (no participants yet)');
-    return;
-  }
-
-  // 8. Show each
-  for (let i = 0; i < course.enrolled.length; i++) {
-    const traineeId = course.enrolled[i];
-
-    // Find by ID
-    let foundTrainee = null;
-    for (let j = 0; j < trainees.length; j++) {
-      if (trainees[j].id === traineeId) {
-        foundTrainee = trainees[j];
-        break;
-      }
+  course.participants.forEach((id) => {
+    const trainee = trainees.find((t) => t.id === id);
+    if (trainee) {
+      console.log(`- ${trainee.id} ${trainee.firstName} ${trainee.lastName}`);
     }
-
-    if (foundTrainee) {
-      console.log(
-        `- ${foundTrainee.id} ${foundTrainee.firstName} ${foundTrainee.lastName}`
-      );
-    } else {
-      //  data is missing
-      console.log(`- ${traineeId} (trainee data not found)`);
-    }
-  }
+  });
 }
 
 function getAllCourses() {
-  // TODO: Implement logic
   const courses = loadCourseData();
 
-  //If no courses exist at all
-  if (courses.length === 0) {
-    console.log('Courses:');
-    console.log('  (no courses yet)');
-    console.log('Total: 0');
-    return;
-  }
-
-  //  Make a copy so we don't change the original array
-  const sortedCourses = courses.slice();
-
-  // Sort by startDate (earliest first)
-  sortedCourses.sort((a, b) => {
-    if (a.startDate < b.startDate) return -1;
-    if (a.startDate > b.startDate) return 1;
-    return 0;
-  });
-
-  //  Print header
   console.log('Courses:');
 
-  //Print each course
-  for (let i = 0; i < sortedCourses.length; i++) {
-    const course = sortedCourses[i];
+  const sorted = courses.sort((a, b) => a.startDate.localeCompare(b.startDate));
 
-    const participantCount = course.enrolled.length;
-    const isFull = participantCount >= 20 ? 'FULL' : '';
-
+  sorted.forEach((course) => {
+    const count = course.participants.length;
+    const fullLabel = count === 20 ? 'FULL' : '';
     console.log(
-      `${course.id} ${course.name} ${course.startDate} ` +
-        `${participantCount} ${isFull}`
+      `${course.id} ${course.name} ${course.startDate} ${count} ${fullLabel}`
     );
-  }
+  });
 
-  // Show total count
-  console.log('');
-  console.log(`Total: ${courses.length}`);
+  console.log(`\nTotal: ${courses.length}`);
 }
 
 export function handleCourseCommand(subcommand, args) {
   // Read the subcommand and call the appropriate function with the arguments
-  const cmd = subcommand ? subcommand.toLowerCase() : '';
+  switch (subcommand) {
+    case 'ADD':
+      addCourse(args);
+      break;
+    case 'UPDATE':
+      updateCourse(args);
+      break;
+    case 'DELETE':
+      deleteCourse(args);
+      break;
+    case 'JOIN':
+      joinCourse(args);
+      break;
+    case 'LEAVE':
+      leaveCourse(args);
+      break;
+    case 'GET':
+      getCourse(args);
+      break;
+    case 'GETALL':
+      getAllCourses();
+      break;
 
-  if (cmd === 'add') {
-    addCourse(args);
-  } else if (cmd === 'update') {
-    updateCourse(args);
-  } else if (cmd === 'delete') {
-    deleteCourse(args);
-  } else if (cmd === 'join' || cmd === 'enroll') {
-    joinCourse(args);
-  } else if (cmd === 'leave' || cmd === 'unenroll') {
-    leaveCourse(args);
-  } else if (cmd === 'get' || cmd === 'show') {
-    getCourse(args);
-  } else if (cmd === 'getall' || cmd === 'list') {
-    getAllCourses();
-  }
-
-  // Errors
-  else {
-    console.log('Unknown course command. Available commands:');
-    console.log('');
-    console.log('  course add <name> <yyyy-mm-dd>');
-    console.log(
-      '  course get <id>                → show course + participants'
-    );
-    console.log(
-      '  course getall                  → list all courses (sorted by date)'
-    );
-    console.log('  course join <courseID> <traineeID>');
-    console.log('  course leave <courseID> <traineeID>');
-    console.log('  course update <id> <name> <yyyy-mm-dd>');
-    console.log('  course delete <id>');
-    console.log('');
-    console.log("Type 'course getall' to see all courses.");
+    default:
+      console.log('ERROR: Invalid command');
   }
 }
