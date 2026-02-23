@@ -1,4 +1,3 @@
-
 import fs from 'node:fs';
 import path from 'path';
 
@@ -9,12 +8,12 @@ const COURSE_DATA_FILE_PATH = path.resolve('./data/courses.json');
 function readJsonFile(filePath) {
   try {
     if (!fs.existsSync(filePath)) {
-      fs.writeFileSync(filePath, JSON.stringify([])); 
+      fs.writeFileSync(filePath, JSON.stringify([]));
     }
     const data = fs.readFileSync(filePath, 'utf-8');
     return JSON.parse(data);
   } catch (error) {
-    console.error(`Error reading ${filePath}:`, error);
+    console.error(chalk.red(`Error reading ${filePath}:`, error));
     return [];
   }
 }
@@ -24,7 +23,7 @@ function writeJsonFile(filePath, data) {
   try {
     fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
   } catch (error) {
-    console.error(`Error writing ${filePath}:`, error);
+    console.error(chalk.red(`Error writing ${filePath}:`, error));
   }
 }
 

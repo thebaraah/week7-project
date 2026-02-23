@@ -2,7 +2,7 @@ import { saveCourseData, loadCourseData, loadTraineeData } from './storage.js';
 
 function addCourse(args) {
   if (!args || args.length < 2) {
-    console.log('ERROR: Must provide course name and start date');
+    console.log(chalk.red('ERROR: Must provide course name and start date'));
     return;
   }
 
@@ -11,7 +11,9 @@ function addCourse(args) {
 
   const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
   if (!dateRegex.test(startDate)) {
-    console.log('ERROR: Invalid start date. Must be in yyyy-MM-dd format');
+    console.log(
+      chalk.red('ERROR: Invalid start date. Must be in yyyy-MM-dd format')
+    );
     return;
   }
 
@@ -32,7 +34,7 @@ function addCourse(args) {
 
 function updateCourse(args) {
   if (!args || args.length < 3) {
-    console.log('ERROR: Must provide ID, name and start date.');
+    console.log(chalk.red('ERROR: Must provide ID, name and start date.'));
     return;
   }
 
@@ -42,7 +44,9 @@ function updateCourse(args) {
 
   const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
   if (!dateRegex.test(startDate)) {
-    console.log('ERROR: Invalid start date. Must be in yyyy-MM-dd format');
+    console.log(
+      chalk.red('ERROR: Invalid start date. Must be in yyyy-MM-dd format')
+    );
     return;
   }
 
@@ -50,7 +54,7 @@ function updateCourse(args) {
   const course = courses.find((c) => c.id === id);
 
   if (!course) {
-    console.log(`ERROR: Course with ID ${id} does not exist`);
+    console.log(chalk.red(`ERROR: Course with ID ${id} does not exist`));
     return;
   }
 
@@ -64,7 +68,7 @@ function updateCourse(args) {
 
 function deleteCourse(args) {
   if (!args || args.length < 1) {
-    console.log('ERROR: Must provide ID');
+    console.log(chalk.red('ERROR: Must provide ID'));
     return;
   }
 
@@ -74,7 +78,7 @@ function deleteCourse(args) {
   const index = courses.findIndex((c) => c.id === id);
 
   if (index === -1) {
-    console.log(`ERROR: Course with ID ${id} does not exist`);
+    console.log(chalk.red(`ERROR: Course with ID ${id} does not exist`));
     return;
   }
 
@@ -89,7 +93,7 @@ function deleteCourse(args) {
 
 function joinCourse(args) {
   if (!args || args.length < 2) {
-    console.log('ERROR: Must provide course ID and trainee ID');
+    console.log(chalk.red('ERROR: Must provide course ID and trainee ID'));
     return;
   }
 
@@ -101,25 +105,27 @@ function joinCourse(args) {
 
   const course = courses.find((c) => c.id === courseID);
   if (!course) {
-    console.log(`ERROR: Course with ID ${courseID} does not exist`);
+    console.log(chalk.red(`ERROR: Course with ID ${courseID} does not exist`));
     return;
   }
 
   const trainee = trainees.find((t) => t.id === traineeID);
   if (!trainee) {
-    console.log(`ERROR: Trainee with ID ${traineeID} does not exist`);
+    console.log(
+      chalk.red(`ERROR: Trainee with ID ${traineeID} does not exist`)
+    );
     return;
   }
 
   //already joined
   if (course.participants.includes(traineeID)) {
-    console.log('ERROR: The Trainee has already joined this course');
+    console.log(chalk.red('ERROR: The Trainee has already joined this course'));
     return;
   }
 
   // Course full
   if (course.participants.length >= 20) {
-    console.log('ERROR: The course is full.');
+    console.log(chalk.red('ERROR: The course is full.'));
     return;
   }
 
@@ -129,7 +135,9 @@ function joinCourse(args) {
   );
 
   if (joinedCourses.length >= 5) {
-    console.log('ERROR: A trainee is not allowed to join more than 5 courses.');
+    console.log(
+      chalk.red('ERROR: A trainee is not allowed to join more than 5 courses.')
+    );
     return;
   }
 
@@ -142,7 +150,7 @@ function joinCourse(args) {
 
 function leaveCourse(args) {
   if (!args || args.length < 2) {
-    console.log('ERROR: Must provide course ID and trainee ID');
+    console.log(chalk.red('ERROR: Must provide course ID and trainee ID'));
     return;
   }
 
@@ -154,18 +162,20 @@ function leaveCourse(args) {
 
   const course = courses.find((c) => c.id === courseID);
   if (!course) {
-    console.log(`ERROR: Course with ID ${courseID} does not exist`);
+    console.log(chalk.red(`ERROR: Course with ID ${courseID} does not exist`));
     return;
   }
 
   const trainee = trainees.find((t) => t.id === traineeID);
   if (!trainee) {
-    console.log(`ERROR: Trainee with ID ${traineeID} does not exist`);
+    console.log(
+      chalk.red(`ERROR: Trainee with ID ${traineeID} does not exist`)
+    );
     return;
   }
 
   if (!course.participants.includes(traineeID)) {
-    console.log('ERROR: The Trainee did not join the course');
+    console.log(chalk.red('ERROR: The Trainee did not join the course'));
     return;
   }
 
@@ -178,7 +188,7 @@ function leaveCourse(args) {
 
 function getCourse(args) {
   if (!args || args.length < 1) {
-    console.log('ERROR: Must provide ID');
+    console.log(chalk.red('ERROR: Must provide ID'));
     return;
   }
 
@@ -190,7 +200,7 @@ function getCourse(args) {
   const course = courses.find((c) => c.id === courseID);
 
   if (!course) {
-    console.log(`ERROR: Course with ID ${courseID} does not exist`);
+    console.log(chalk.red(`ERROR: Course with ID ${courseID} does not exist`));
     return;
   }
 
@@ -249,6 +259,6 @@ export function handleCourseCommand(subcommand, args) {
       break;
 
     default:
-      console.log('ERROR: Invalid command');
+      console.log(chalk.red('ERROR: Invalid command'));
   }
 }
