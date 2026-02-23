@@ -2,7 +2,7 @@ import { saveTraineeData, loadTraineeData } from './storage.js';
 
 function addTrainee(args) {
   if (!args || args.length < 2) {
-    console.log('ERROR: Must provide first and last name');
+    console.log(chalk.red('ERROR: Must provide first and last name'));
     return;
   }
 
@@ -23,7 +23,7 @@ function addTrainee(args) {
 
 function updateTrainee(args) {
   if (!args || args.length < 3) {
-    console.log('ERROR: Must provide ID, first name and last name');
+    console.log(chalk.red('ERROR: Must provide ID, first name and last name'));
     return;
   }
 
@@ -35,7 +35,7 @@ function updateTrainee(args) {
   const trainee = trainees.find((t) => t.id === id);
 
   if (!trainee) {
-    console.log(`ERROR: Trainee with ID ${id} does not exist`);
+    console.log(chalk.red(`ERROR: Trainee with ID ${id} does not exist`));
     return;
   }
 
@@ -48,7 +48,7 @@ function updateTrainee(args) {
 
 function deleteTrainee(args) {
   if (!args || args.length < 1) {
-    console.log('ERROR: Must provide ID');
+    console.log(chalk.red('ERROR: Must provide ID'));
     return;
   }
 
@@ -58,7 +58,7 @@ function deleteTrainee(args) {
   const index = trainees.findIndex((t) => t.id === id);
 
   if (index === -1) {
-    console.log(`ERROR: Trainee with ID ${id} does not exist`);
+    console.log(chalk.red(`ERROR: Trainee with ID ${id} does not exist`));
     return;
   }
 
@@ -71,7 +71,7 @@ function deleteTrainee(args) {
 
 function fetchTrainee(args) {
   if (!args || args.length < 1) {
-    console.log('ERROR: Must provide ID');
+    console.log(chalk.red('ERROR: Must provide ID'));
     return;
   }
 
@@ -81,7 +81,7 @@ function fetchTrainee(args) {
   const trainee = trainees.find((t) => t.id === id);
 
   if (!trainee) {
-    console.log(`ERROR: Trainee with ID ${id} does not exist`);
+    console.log(chalk.red(`ERROR: Trainee with ID ${id} does not exist`));
     return;
   }
 
@@ -104,7 +104,7 @@ function fetchAllTrainees() {
 
 function searchTrainee(args) {
   if (!args || args.length < 1) {
-    console.log('ERROR: Must provide a query');
+    console.log(chalk.red('ERROR: Must provide a query'));
     return;
   }
   const query = args.join(' ').toLowerCase();
@@ -120,7 +120,6 @@ function searchTrainee(args) {
   });
   console.log(`\nTotal: ${results.length}`);
 }
-
 export function handleTraineeCommand(subcommand, args) {
   // Read the subcommand and call the appropriate function with the arguments
   switch (subcommand) {
@@ -142,6 +141,10 @@ export function handleTraineeCommand(subcommand, args) {
 
     case 'FETCHALL':
       fetchAllTrainees();
+      break;
+
+    case 'SEARCH':
+      searchTrainee(args);
       break;
 
     default:
