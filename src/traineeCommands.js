@@ -1,4 +1,5 @@
 import { saveTraineeData, loadTraineeData } from './storage.js';
+import chalk from 'chalk';
 
 function addTrainee(args) {
   if (!args || args.length < 2) {

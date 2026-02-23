@@ -1,4 +1,5 @@
 import { saveCourseData, loadCourseData, loadTraineeData } from './storage.js';
+import chalk from 'chalk';
 
 function addCourse(args) {
   if (!args || args.length < 2) {

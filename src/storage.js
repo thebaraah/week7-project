@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'path';
+import chalk from 'chalk';
 
 const TRAINEE_DATA_FILE_PATH = path.resolve('./data/trainees.json');
 const COURSE_DATA_FILE_PATH = path.resolve('./data/courses.json');
