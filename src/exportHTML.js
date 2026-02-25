@@ -3,7 +3,7 @@ import fs from 'fs';
 
 export function exportHTML(args) {
   if (!args || args.length < 1) {
-    console.log("ERROR: Must provide a file name");
+    console.log(chalk.red("ERROR: Must provide a file name"));
     return;
   }
 
